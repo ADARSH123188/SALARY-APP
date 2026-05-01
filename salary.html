@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Salary Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2E86AB;
+            --primary-dark: #1B4F72;
+            --secondary: #A23B72;
+            --accent: #F18F01;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --purple: #8E44AD;
+            --bg: #F0F4F8;
+            --card: #FFFFFF;
+            --text: #1A202C;
+            --text-light: #718096;
+            --border: #E2E8F0;
+            --input-bg: #F7FAFC;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 24px 32px;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* Month Navigator */
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .month-nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .month-nav-btn:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .month-display {
+            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .month-picker {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .month-picker option {
+            color: var(--text);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #D97D00;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #C0392B;
+        }
+
+        /* Dashboard Stats */
+        .dashboard {
+            max-width: 1600px;
+            margin: 24px auto;
+            padding: 0 32px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-value.green { color: var(--success); }
+        .stat-value.red { color: var(--danger); }
+        .stat-value.blue { color: var(--primary); }
+        .stat-value.purple { color: var(--purple); }
+        .stat-value.orange { color: var(--accent); }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #FAFBFC;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 10px 14px 10px 38px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            width: 260px;
+            background: var(--input-bg);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1200px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 14px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            white-space: nowrap;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        th .th-sub {
+            font-size: 10px;
+            font-weight: 400;
+            opacity: 0.7;
+            display: block;
+            margin-top: 2px;
+        }
+
+        td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            font-size: 13px;
+            transition: background 0.15s;
+        }
+
+        tr:hover td {
+            background: #F7FAFC;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        .col-name {
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-dark);
+            min-width: 160px;
+        }
+
+        .col-input input {
+            width: 90px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            text-align: right;
+            background: #FFF9E6;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .col-input input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(241,143,1,0.15);
+        }
+
+        .col-input.name-input input {
+            width: 150px;
+            text-align: left;
+            background: #FFF9E6;
+        }
+
+        .col-auto {
+            font-weight: 600;
+            background: #E8F5E9 !important;
+            color: var(--success);
+        }
+
+        .col-auto.purple {
+            background: #F3E5F5 !important;
+            color: var(--purple);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .col-auto.red {
+            background: #FFEBEE !important;
+            color: var(--danger);
+        }
+
+        .col-auto.blue {
+            background: #E3F2FD !important;
+            color: var(--primary);
+        }
+
+        .col-number {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #FFEBEE;
+        }
+
+        .sno {
+            font-weight: 700;
+            color: var(--text-light);
+            width: 40px;
+        }
+
+        .days-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #E3F2FD;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--primary);
+        }
+
+        /* Empty row styling */
+        .empty-row td {
+            padding: 14px 8px;
+        }
+
+        .empty-row .col-input input {
+            background: #F7FAFC;
+            border-style: dashed;
+        }
+
+        /* Total Row */
+        .total-row {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary)) !important;
+            color: white;
+            font-weight: 700;
+        }
+
+        .total-row td {
+            color: white;
+            border-right: 1px solid rgba(255,255,255,0.15);
+            font-size: 14px;
+            padding: 14px 8px;
+        }
+
+        .total-row td:last-child {
+            border-right: none;
+        }
+
+        .total-row .col-auto {
+            background: transparent !important;
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            max-width: 1600px;
+            margin: 24px auto;
+            padding: 0 32px 40px;
+        }
+
+        .legend {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .legend h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .legend-dot.yellow { background: #FFF9E6; border: 2px solid var(--accent); }
+        .legend-dot.green { background: #E8F5E9; border: 2px solid var(--success); }
+        .legend-dot.red { background: #FFEBEE; border: 2px solid var(--danger); }
+        .legend-dot.purple { background: #F3E5F5; border: 2px solid var(--purple); }
+        .legend-dot.blue { background: #E3F2FD; border: 2px solid var(--primary); }
+
+        .legend-text {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .legend-text strong {
+            color: var(--primary-dark);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+        }
+
+        .modal p {
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 14px 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: toastIn 0.3s ease;
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard {
+                padding: 0 16px;
+            }
+
+            .table-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .header-actions, .table-toolbar, .footer, .delete-btn {
+                display: none !important;
+            }
+
+            .header {
+                background: white !important;
+                color: black !important;
+                box-shadow: none !important;
+            }
+
+            .table-section {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+
+            th {
+                background: #333 !important;
+                color: white !important;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">💰</div>
+                <div class="logo-text">
+                    <h1>Employee Salary Manager</h1>
+                    <p>Fixed 30-day salary cycle with auto calculations</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <!-- Month Navigator -->
+                <div class="month-nav">
+                    <button class="month-nav-btn" onclick="prevMonth()" title="Previous Month">◀</button>
+                    <span class="month-display" id="monthDisplay">May 2026</span>
+                    <button class="month-nav-btn" onclick="nextMonth()" title="Next Month">▶</button>
+                </div>
+                <button class="btn btn-secondary" onclick="exportToCSV()">
+                    📥 Export CSV
+                </button>
+                <button class="btn btn-primary" onclick="addEmployee()">
+                    ➕ Add Employee
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Stats -->
+    <div class="dashboard">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Employees</div>
+                <div class="stat-value blue" id="statEmployees">0</div>
+                <div class="stat-sub">Active this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Present Days</div>
+                <div class="stat-value green" id="statPresent">0</div>
+                <div class="stat-sub">Across all employees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Absent Days</div>
+                <div class="stat-value red" id="statAbsent">0</div>
+                <div class="stat-sub">Across all employees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Advance Taken</div>
+                <div class="stat-value orange" id="statAdvance">₹0</div>
+                <div class="stat-sub">This month + Previous</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Deductions</div>
+                <div class="stat-value red" id="statDeductions">₹0</div>
+                <div class="stat-sub">Advance cut + Others</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Salary Payable</div>
+                <div class="stat-value purple" id="statPayable">₹0</div>
+                <div class="stat-sub">Net amount to pay</div>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-section">
+            <div class="table-toolbar">
+                <div class="toolbar-left">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search employee..." oninput="searchEmployees()">
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn btn-secondary btn-small" onclick="loadSampleData()">🔄 Load Sample</button>
+                    <button class="btn btn-danger btn-small" onclick="clearAllData()">🗑️ Clear All</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="salaryTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Monthly<br><span class="th-sub">Salary</span></th>
+                            <th>Per Day<br><span class="th-sub">Salary</span></th>
+                            <th>Total<br><span class="th-sub">Days</span></th>
+                            <th>Present<br><span class="th-sub">Days</span></th>
+                            <th>Absent<br><span class="th-sub">Days</span></th>
+                            <th>Salary from<br><span class="th-sub">Present Days</span></th>
+                            <th>Total<br><span class="th-sub">Advance</span></th>
+                            <th>Advance<br><span class="th-sub">This Month</span></th>
+                            <th>Advance<br><span class="th-sub">Cut</span></th>
+                            <th>Advance<br><span class="th-sub">Balance</span></th>
+                            <th>Other<br><span class="th-sub">Deductions</span></th>
+                            <th>Total<br><span class="th-sub">Deductions</span></th>
+                            <th>Total Salary<br><span class="th-sub">in Hand</span></th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows will be generated by JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row" id="totalRow">
+                            <td colspan="2" style="text-align:center">TOTAL</td>
+                            <td id="totalMonthly">₹0</td>
+                            <td id="totalPerDay">₹0</td>
+                            <td id="totalDays">0</td>
+                            <td id="totalPresent">0</td>
+                            <td id="totalAbsent">0</td>
+                            <td id="totalSalaryPresent">₹0</td>
+                            <td id="totalAdvance">₹0</td>
+                            <td id="totalAdvanceMonth">₹0</td>
+                            <td id="totalAdvanceCut">₹0</td>
+                            <td id="totalAdvanceBal">₹0</td>
+                            <td id="totalOtherDed">₹0</td>
+                            <td id="totalAllDeductions">₹0</td>
+                            <td id="totalInHand">₹0</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Legend -->
+    <div class="footer">
+        <div class="legend">
+            <h3>📋 How to Use</h3>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-dot yellow"></div>
+                    <div class="legend-text"><strong>Yellow cells</strong> — Enter data manually (Name, Monthly Salary, Present Days, Total Advance, Advance This Month, Advance Cut, Other Deductions)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot blue"></div>
+                    <div class="legend-text"><strong>Fixed 30 Days</strong> — Total days is always 30. Absent Days auto-calculates as 30 − Present Days</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot green"></div>
+                    <div class="legend-text"><strong>Green cells</strong> — Auto-calculated (Per Day Salary = Monthly÷30, Salary from Present Days, Advance Balance)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot red"></div>
+                    <div class="legend-text"><strong>Red cells</strong> — Total Deductions = Advance Cut + Other Deductions (Auto)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot purple"></div>
+                    <div class="legend-text"><strong>Purple cells</strong> — Final Salary = Salary from Present Days − Total Deductions (Auto)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot yellow"></div>
+                    <div class="legend-text"><strong>Month Navigation:</strong> Use ◀ ▶ arrows to switch between months. Each month saves data separately!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Clear Confirm Modal -->
+    <div class="modal-overlay" id="clearModal">
+        <div class="modal">
+            <h2>⚠️ Clear All Data?</h2>
+            <p>This will permanently delete all employee records for <strong id="clearMonthName">this month</strong>. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmClear()">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let employees = [];
+        let nextId = 1;
+        let currentMonth = new Date();
+        const FIXED_DAYS = 30;
+
+        // Month names
+        const monthNames = ["January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"];
+
+        // Get storage key for current month
+        function getStorageKey() {
+            const year = currentMonth.getFullYear();
+            const month = String(currentMonth.getMonth() + 1).padStart(2, '0');
+            return `salaryData_${year}_${month}`;
+        }
+
+        function getNextIdKey() {
+            const year = currentMonth.getFullYear();
+            const month = String(currentMonth.getMonth() + 1).padStart(2, '0');
+            return `nextId_${year}_${month}`;
+        }
+
+        // Format month display
+        function formatMonthDisplay() {
+            return `${monthNames[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`;
+        }
+
+        // Update month display
+        function updateMonthDisplay() {
+            document.getElementById('monthDisplay').textContent = formatMonthDisplay();
+        }
+
+        // Navigate months
+        function prevMonth() {
+            saveToStorage();
+            currentMonth.setMonth(currentMonth.getMonth() - 1);
+            updateMonthDisplay();
+            loadFromStorage();
+            renderTable();
+            showToast(`Switched to ${formatMonthDisplay()}`, 'success');
+        }
+
+        function nextMonth() {
+            saveToStorage();
+            currentMonth.setMonth(currentMonth.getMonth() + 1);
+            updateMonthDisplay();
+            loadFromStorage();
+            renderTable();
+            showToast(`Switched to ${formatMonthDisplay()}`, 'success');
+        }
+
+        // Format currency
+        function formatCurrency(num) {
+            if (isNaN(num) || num === null) return '₹0';
+            return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function formatNumber(num) {
+            if (isNaN(num) || num === null) return '0';
+            return num.toLocaleString('en-IN');
+        }
+
+        // Calculate all values for an employee
+        function calculateEmployee(emp) {
+            const monthlySalary = parseFloat(emp.monthlySalary) || 0;
+            const presentDays = parseFloat(emp.presentDays) || 0;
+            const absentDays = FIXED_DAYS - presentDays;
+            const totalAdvance = parseFloat(emp.totalAdvance) || 0;
+            const advanceThisMonth = parseFloat(emp.advanceThisMonth) || 0;
+            const advanceCut = parseFloat(emp.advanceCut) || 0;
+            const otherDeductions = parseFloat(emp.otherDeductions) || 0;
+
+            const perDaySalary = monthlySalary / FIXED_DAYS;
+            const salaryFromPresent = perDaySalary * presentDays;
+            const advanceBalance = totalAdvance + advanceThisMonth - advanceCut;
+            const totalDeductions = advanceCut + otherDeductions;
+            const salaryInHand = salaryFromPresent - totalDeductions;
+
+            return {
+                perDaySalary,
+                salaryFromPresent,
+                absentDays,
+                advanceBalance,
+                totalDeductions,
+                salaryInHand
+            };
+        }
+
+        // Create table row HTML
+        function createRowHTML(emp, index) {
+            const calc = calculateEmployee(emp);
+            const isEmpty = !emp.name && !emp.monthlySalary;
+
+            return `
+                <tr data-id="${emp.id}" class="${isEmpty ? 'empty-row' : ''}">
+                    <td class="sno">${index + 1}</td>
+                    <td class="col-input name-input">
+                        <input type="text" value="${emp.name || ''}" 
+                            onchange="updateField(${emp.id}, 'name', this.value)"
+                            placeholder="Enter name">
+                    </td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.monthlySalary || ''}" 
+                            onchange="updateField(${emp.id}, 'monthlySalary', this.value)"
+                            placeholder="0" min="0">
+                    </td>
+                    <td class="col-auto blue">${formatCurrency(calc.perDaySalary)}</td>
+                    <td><span class="days-badge">30</span></td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.presentDays || ''}" 
+                            onchange="updateField(${emp.id}, 'presentDays', this.value)"
+                            placeholder="0" min="0" max="30">
+                    </td>
+                    <td class="col-auto red">${calc.absentDays}</td>
+                    <td class="col-auto">${formatCurrency(calc.salaryFromPresent)}</td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.totalAdvance || ''}" 
+                            onchange="updateField(${emp.id}, 'totalAdvance', this.value)"
+                            placeholder="0" min="0">
+                    </td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.advanceThisMonth || ''}" 
+                            onchange="updateField(${emp.id}, 'advanceThisMonth', this.value)"
+                            placeholder="0" min="0">
+                    </td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.advanceCut || ''}" 
+                            onchange="updateField(${emp.id}, 'advanceCut', this.value)"
+                            placeholder="0" min="0">
+                    </td>
+                    <td class="col-auto">${formatCurrency(calc.advanceBalance)}</td>
+                    <td class="col-input">
+                        <input type="number" value="${emp.otherDeductions || ''}" 
+                            onchange="updateField(${emp.id}, 'otherDeductions', this.value)"
+                            placeholder="0" min="0">
+                    </td>
+                    <td class="col-auto red">${formatCurrency(calc.totalDeductions)}</td>
+                    <td class="col-auto purple">${formatCurrency(calc.salaryInHand)}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteEmployee(${emp.id})" title="Delete">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = employees.map((emp, i) => createRowHTML(emp, i)).join('');
+            updateTotals();
+            updateStats();
+            saveToStorage();
+        }
+
+        // Update totals row
+        function updateTotals() {
+            let totalMonthly = 0, totalPerDay = 0, totalDays = 0, totalPresent = 0, totalAbsent = 0;
+            let totalSalaryPresent = 0, totalAdvance = 0, totalAdvanceMonth = 0, totalAdvanceCut = 0;
+            let totalAdvanceBal = 0, totalOtherDed = 0, totalAllDed = 0, totalInHand = 0;
+            let count = 0;
+
+            employees.forEach(emp => {
+                if (!emp.name && !emp.monthlySalary) return;
+                count++;
+                const calc = calculateEmployee(emp);
+
+                totalMonthly += parseFloat(emp.monthlySalary) || 0;
+                totalPerDay += calc.perDaySalary;
+                totalDays += FIXED_DAYS;
+                totalPresent += parseFloat(emp.presentDays) || 0;
+                totalAbsent += calc.absentDays;
+                totalSalaryPresent += calc.salaryFromPresent;
+                totalAdvance += parseFloat(emp.totalAdvance) || 0;
+                totalAdvanceMonth += parseFloat(emp.advanceThisMonth) || 0;
+                totalAdvanceCut += parseFloat(emp.advanceCut) || 0;
+                totalAdvanceBal += calc.advanceBalance;
+                totalOtherDed += parseFloat(emp.otherDeductions) || 0;
+                totalAllDed += calc.totalDeductions;
+                totalInHand += calc.salaryInHand;
+            });
+
+            document.getElementById('totalMonthly').textContent = formatCurrency(totalMonthly);
+            document.getElementById('totalPerDay').textContent = formatCurrency(count > 0 ? totalPerDay / count : 0);
+            document.getElementById('totalDays').textContent = formatNumber(totalDays);
+            document.getElementById('totalPresent').textContent = formatNumber(totalPresent);
+            document.getElementById('totalAbsent').textContent = formatNumber(totalAbsent);
+            document.getElementById('totalSalaryPresent').textContent = formatCurrency(totalSalaryPresent);
+            document.getElementById('totalAdvance').textContent = formatCurrency(totalAdvance);
+            document.getElementById('totalAdvanceMonth').textContent = formatCurrency(totalAdvanceMonth);
+            document.getElementById('totalAdvanceCut').textContent = formatCurrency(totalAdvanceCut);
+            document.getElementById('totalAdvanceBal').textContent = formatCurrency(totalAdvanceBal);
+            document.getElementById('totalOtherDed').textContent = formatCurrency(totalOtherDed);
+            document.getElementById('totalAllDeductions').textContent = formatCurrency(totalAllDed);
+            document.getElementById('totalInHand').textContent = formatCurrency(totalInHand);
+        }
+
+        // Update dashboard stats
+        function updateStats() {
+            let count = 0, present = 0, absent = 0, advance = 0, deductions = 0, payable = 0;
+
+            employees.forEach(emp => {
+                if (!emp.name && !emp.monthlySalary) return;
+                count++;
+                const calc = calculateEmployee(emp);
+                present += parseFloat(emp.presentDays) || 0;
+                absent += calc.absentDays;
+                advance += (parseFloat(emp.totalAdvance) || 0) + (parseFloat(emp.advanceThisMonth) || 0);
+                deductions += calc.totalDeductions;
+                payable += calc.salaryInHand;
+            });
+
+            document.getElementById('statEmployees').textContent = count;
+            document.getElementById('statPresent').textContent = formatNumber(present);
+            document.getElementById('statAbsent').textContent = formatNumber(absent);
+            document.getElementById('statAdvance').textContent = formatCurrency(advance);
+            document.getElementById('statDeductions').textContent = formatCurrency(deductions);
+            document.getElementById('statPayable').textContent = formatCurrency(payable);
+        }
+
+        // Update a single field
+        function updateField(id, field, value) {
+            const emp = employees.find(e => e.id === id);
+            if (emp) {
+                if (field === 'name') {
+                    emp[field] = value;
+                } else {
+                    emp[field] = value === '' ? 0 : parseFloat(value);
+                    // Clamp present days to 0-30
+                    if (field === 'presentDays') {
+                        if (emp[field] > 30) emp[field] = 30;
+                        if (emp[field] < 0) emp[field] = 0;
+                    }
+                }
+                renderTable();
+            }
+        }
+
+        // Add new employee
+        function addEmployee() {
+            employees.push({
+                id: nextId++,
+                name: '',
+                monthlySalary: 0,
+                presentDays: 0,
+                totalAdvance: 0,
+                advanceThisMonth: 0,
+                advanceCut: 0,
+                otherDeductions: 0
+            });
+            renderTable();
+            showToast('Employee row added! Fill in the details.', 'success');
+
+            setTimeout(() => {
+                const wrapper = document.querySelector('.table-wrapper');
+                wrapper.scrollTop = wrapper.scrollHeight;
+            }, 100);
+        }
+
+        // Delete employee
+        function deleteEmployee(id) {
+            employees = employees.filter(e => e.id !== id);
+            renderTable();
+            showToast('Employee removed', 'success');
+        }
+
+        // Search employees
+        function searchEmployees() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+
+            rows.forEach(row => {
+                const name = row.querySelector('.name-input input')?.value.toLowerCase() || '';
+                if (name.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Load sample data
+        function loadSampleData() {
+            employees = [
+                { id: nextId++, name: "Rajesh Kumar", monthlySalary: 30000, presentDays: 28, totalAdvance: 5000, advanceThisMonth: 0, advanceCut: 2000, otherDeductions: 500 },
+                { id: nextId++, name: "Priya Sharma", monthlySalary: 25000, presentDays: 30, totalAdvance: 3000, advanceThisMonth: 1500, advanceCut: 0, otherDeductions: 0 },
+                { id: nextId++, name: "Amit Singh", monthlySalary: 35000, presentDays: 25, totalAdvance: 8000, advanceThisMonth: 0, advanceCut: 1000, otherDeductions: 0 },
+                { id: nextId++, name: "Sunita Patel", monthlySalary: 28000, presentDays: 29, totalAdvance: 2000, advanceThisMonth: 1000, advanceCut: 0, otherDeductions: 300 },
+                { id: nextId++, name: "Vikram Rao", monthlySalary: 45000, presentDays: 30, totalAdvance: 10000, advanceThisMonth: 2000, advanceCut: 1500, otherDeductions: 0 },
+                { id: nextId++, name: "Neha Gupta", monthlySalary: 22000, presentDays: 27, totalAdvance: 0, advanceThisMonth: 0, advanceCut: 0, otherDeductions: 500 },
+                { id: nextId++, name: "Rahul Mehta", monthlySalary: 40000, presentDays: 26, totalAdvance: 6000, advanceThisMonth: 0, advanceCut: 0, otherDeductions: 0 },
+                { id: nextId++, name: "Anita Desai", monthlySalary: 32000, presentDays: 30, totalAdvance: 4000, advanceThisMonth: 2000, advanceCut: 0, otherDeductions: 0 },
+                { id: nextId++, name: "Suresh Nair", monthlySalary: 38000, presentDays: 28, totalAdvance: 7000, advanceThisMonth: 1000, advanceCut: 800, otherDeductions: 0 },
+                { id: nextId++, name: "Meena Joshi", monthlySalary: 26000, presentDays: 24, totalAdvance: 1500, advanceThisMonth: 0, advanceCut: 0, otherDeductions: 0 },
+            ];
+            renderTable();
+            showToast('Sample data loaded! You can edit or clear it.', 'success');
+        }
+
+        // Clear all data
+        function clearAllData() {
+            document.getElementById('clearMonthName').textContent = formatMonthDisplay();
+            document.getElementById('clearModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('clearModal').classList.remove('active');
+        }
+
+        function confirmClear() {
+            employees = [];
+            nextId = 1;
+            renderTable();
+            closeModal();
+            showToast(`All data cleared for ${formatMonthDisplay()}!`, 'success');
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            const headers = [
+                'S.No', 'Employee Name', 'Monthly Salary', 'Per Day Salary', 'Total Days', 
+                'Present Days', 'Absent Days', 'Salary from Present Days', 'Total Advance',
+                'Advance This Month', 'Advance Cut', 'Advance Balance', 'Other Deductions',
+                'Total Deductions', 'Total Salary in Hand'
+            ];
+
+            let csv = headers.join(',') + '\n';
+
+            employees.forEach((emp, i) => {
+                if (!emp.name && !emp.monthlySalary) return;
+                const calc = calculateEmployee(emp);
+                csv += [
+                    i + 1,
+                    `"${emp.name}"`,
+                    emp.monthlySalary,
+                    calc.perDaySalary.toFixed(2),
+                    FIXED_DAYS,
+                    emp.presentDays,
+                    calc.absentDays,
+                    calc.salaryFromPresent.toFixed(2),
+                    emp.totalAdvance,
+                    emp.advanceThisMonth,
+                    emp.advanceCut,
+                    calc.advanceBalance.toFixed(2),
+                    emp.otherDeductions,
+                    calc.totalDeductions.toFixed(2),
+                    calc.salaryInHand.toFixed(2)
+                ].join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Salary_Sheet_${currentMonth.getFullYear()}_${String(currentMonth.getMonth()+1).padStart(2,'0')}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showToast('CSV exported successfully!', 'success');
+        }
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = type === 'success' ? `✅ ${message}` : `❌ ${message}`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Local storage - per month
+        function saveToStorage() {
+            const data = employees.filter(e => e.name || e.monthlySalary);
+            localStorage.setItem(getStorageKey(), JSON.stringify(data));
+            localStorage.setItem(getNextIdKey(), nextId.toString());
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem(getStorageKey());
+            const savedId = localStorage.getItem(getNextIdKey());
+
+            if (saved) {
+                employees = JSON.parse(saved);
+                nextId = savedId ? parseInt(savedId) : employees.length + 1;
+                employees.forEach((e, i) => {
+                    if (!e.id) e.id = i + 1;
+                });
+            } else {
+                // No data for this month - start fresh
+                employees = [];
+                nextId = 1;
+                // Add 5 empty rows
+                for (let i = 0; i < 5; i++) {
+                    employees.push({
+                        id: nextId++,
+                        name: '',
+                        monthlySalary: 0,
+                        presentDays: 0,
+                        totalAdvance: 0,
+                        advanceThisMonth: 0,
+                        advanceCut: 0,
+                        otherDeductions: 0
+                    });
+                }
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMonthDisplay();
+            loadFromStorage();
+            renderTable();
+        });
+
+        // Close modal on outside click
+        document.getElementById('clearModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
